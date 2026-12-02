@@ -4,8 +4,8 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-val releaseVersionCode = 1300
-val versionNameStr = "1.3.0"
+val releaseVersionCode = 1301
+val versionNameStr = "1.3.1"
 
 val releaseKeystoreFile: String? = providers.environmentVariable("NZH_KEYSTORE_FILE").orNull
 val releaseKeystorePassword: String? = providers.environmentVariable("NZH_KEYSTORE_PASSWORD").orNull
