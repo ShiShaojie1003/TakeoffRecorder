@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -433,7 +434,7 @@ fun AddRecordScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(vertical = 24.dp),
+                        .padding(vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     PageHeader(
@@ -441,7 +442,7 @@ fun AddRecordScreen(
                         title = step.title,
                         subtitle = step.subtitle
                     )
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(16.dp))
                     when (step) {
                         AddStep.BASIC -> BasicInfoPage(
                             flow = flow,
@@ -477,7 +478,8 @@ fun AddRecordScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .imePadding()
-                    .padding(vertical = 16.dp),
+                    .padding(top = 8.dp, bottom = 12.dp)
+                    .height(56.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (canGoBack) {
@@ -487,7 +489,7 @@ fun AddRecordScreen(
                                 pagerState.animateScrollToPage(pagerState.currentPage - 1)
                             }
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         shape = MaterialTheme.shapes.large
                     ) {
                         Text("上一步")
@@ -503,7 +505,7 @@ fun AddRecordScreen(
                             }
                         }
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                     shape = MaterialTheme.shapes.large
                 ) {
                     Text(

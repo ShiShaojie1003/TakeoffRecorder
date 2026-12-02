@@ -27,16 +27,16 @@ fun PageHeader(
         imageVector = icon,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(56.dp)
+        modifier = Modifier.size(44.dp)
     )
-    Spacer(Modifier.height(16.dp))
+    Spacer(Modifier.height(12.dp))
     Text(
         text = title,
-        style = MaterialTheme.typography.headlineSmall,
+        style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.SemiBold,
         textAlign = TextAlign.Center
     )
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(6.dp))
     Text(
         text = subtitle,
         style = MaterialTheme.typography.bodyMedium,

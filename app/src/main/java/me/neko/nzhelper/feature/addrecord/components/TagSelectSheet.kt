@@ -63,14 +63,19 @@ internal fun TagSelectCard(
             endActions = {
                 IconButton(onClick = {
                     tags = loadTags()
-                    sheet = TagSheetEntry.NewTag
+                    sheet = TagSheetEntry.Picker
                 }) {
-                    Icon(Icons.Outlined.Add, contentDescription = "新建${title}标签")
+                    Icon(Icons.Outlined.Edit, contentDescription = "编辑${title}标签")
                 }
             }
         )
         if (selected.isNotEmpty()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Spacer(Modifier.height(8.dp))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 selected.forEach { TagChip(name = it.name, color = it.color, icon = it.icon) }
             }
         }
@@ -167,7 +172,13 @@ private fun GroupTagSheet(
         backgroundColor = glassOverlayColor(),
         onDismissRequest = { if (editing) closeEditor() else onDismiss() }
     ) {
-        Column(Modifier.fillMaxWidth().imePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .imePadding()
+                .navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             if (editing) {
                 TextField(
                     value = name,
@@ -190,7 +201,10 @@ private fun GroupTagSheet(
                         onClick = { pendingDelete = tag }
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(top = 4.dp)
+                ) {
                     Button(onClick = ::closeEditor, modifier = Modifier.weight(1f)) {
                         Text(if (entry == TagSheetEntry.NewTag) "取消" else "返回")
                     }
@@ -202,7 +216,7 @@ private fun GroupTagSheet(
                     ) { Text(if (editorTag == null) "添加并选中" else "保存") }
                 }
             } else {
-                LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                LazyColumn(Modifier.heightIn(max = 280.dp)) {
                     item {
                         BasicComponent(
                             title = "新建${title}标签",
@@ -236,7 +250,10 @@ private fun GroupTagSheet(
                 if (autoMatchLabel != null && onAutoMatch != null) {
                     BasicComponent(title = autoMatchLabel, onClick = { selection = onAutoMatch(selection) })
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(top = 4.dp)
+                ) {
                     Button(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("取消") }
                     Button(
                         onClick = { onConfirm(selection.intersect(tags.map { it.id }.toSet())) },

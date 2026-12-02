@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.compositeOver
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.blur.material3.Material3
@@ -53,17 +54,41 @@ fun glassOverlayColor(): Color {
 }
 
 @Composable
-fun Modifier.glassBackdrop(color: Color, radius: androidx.compose.ui.unit.Dp = 20.dp): Modifier {
+fun Modifier.glassBackdrop(
+    color: Color,
+    radius: androidx.compose.ui.unit.Dp = 20.dp,
+    progressive: HazeProgressive? = null
+): Modifier {
     val haze = LocalHazeState.current
     return if (haze != null && LocalThemeState.currentOrNull()?.blurEffect == true) {
         hazeBlur(
             input = HazeInput.Sources(haze),
-            style = HazeBlurStyle.Material3(containerColor = color) { blurRadius(radius) }
+            style = HazeBlurStyle.Material3(containerColor = color) {
+                blurRadius(radius)
+                if (progressive != null) progressive(progressive)
+            }
         )
     } else {
         background(color)
     }
 }
+
+/**
+ * 顶栏底部的渐进模糊遮罩：模糊强度在顶栏绝大部分区域保持 1（全模糊），
+ * 仅在靠近底部的一小段内渐隐到 0，使主体内容滚入顶栏下方时呈现
+ * 柔和的「渐进模糊」过渡，而不是在顶栏边界处一刀切。
+ *
+ * 通过 [HazeProgressive.Brush] 用渐变 alpha 通道控制模糊强度：
+ * - 顶部 ~80% 高度：alpha=1，保持全模糊；
+ * - 底部 ~20% 高度：alpha 从 1 渐隐到 0，模糊随之减弱。
+ */
+val topBarProgressive: HazeProgressive = HazeProgressive.Brush(
+    Brush.verticalGradient(
+        0f to Color.White,
+        0.82f to Color.White,
+        1f to Color.Transparent
+    )
+)
 
 @Composable
 fun liquidGlassBorderColor(): Color =

@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Badge
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,13 +52,15 @@ import me.neko.nzhelper.ui.theme.liquidGlassHighlightColor
 
 val SettingsCornerRadius = 24.dp
 val SettingsConnectionRadius = 6.dp
-private val GroupGap = 2.dp
 
 data class SettingsItemCorners(val topRadius: Dp, val bottomRadius: Dp)
 
 val LocalSettingsItemCorners = compositionLocalOf {
     SettingsItemCorners(SettingsCornerRadius, SettingsCornerRadius)
 }
+
+/** 标记当前 SettingsItem 是否位于 SettingsCard 的整体玻璃容器内（此时不绘制独立外壳）。 */
+val LocalSettingsItemInCard = compositionLocalOf { false }
 
 @DslMarker
 annotation class SettingsCardDsl
@@ -103,22 +106,28 @@ fun SettingsCard(
                 modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)
             )
         }
-        scope.items.forEachIndexed { index, itemContent ->
-            val isFirst = index == 0
-            val isLast = index == scope.items.lastIndex
-            val corners = SettingsItemCorners(
-                topRadius = if (isFirst) SettingsCornerRadius else SettingsConnectionRadius,
-                bottomRadius = if (isLast) SettingsCornerRadius else SettingsConnectionRadius
-            )
-            CompositionLocalProvider(LocalSettingsItemCorners provides corners) {
-                itemContent()
-            }
-            if (!isLast) {
-                Spacer(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(GroupGap)
-                )
+        // 整体矩形液态玻璃框架：所有子项目共享一个圆角容器，子项目之间用横线分隔，
+        // 不再为每个子项目单独绘制圆角外壳。
+        LiquidGlass(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(SettingsCornerRadius)
+        ) {
+            Column {
+                scope.items.forEachIndexed { index, itemContent ->
+                    CompositionLocalProvider(
+                        LocalSettingsItemCorners provides
+                            SettingsItemCorners(0.dp, 0.dp),
+                        LocalSettingsItemInCard provides true
+                    ) {
+                        itemContent()
+                    }
+                    if (index != scope.items.lastIndex) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = liquidGlassBorderColor()
+                        )
+                    }
+                }
             }
         }
     }
@@ -131,6 +140,7 @@ fun SettingsItemSurface(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val corners = LocalSettingsItemCorners.current
+    val inCard = LocalSettingsItemInCard.current
     val shape = RoundedCornerShape(
         topStart = corners.topRadius,
         topEnd = corners.topRadius,
@@ -140,20 +150,27 @@ fun SettingsItemSurface(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(containerColor)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        liquidGlassHighlightColor(),
-                        Color.Transparent,
-                        Color.Transparent
-                    ),
-                    startY = 0f,
-                    endY = 96f
-                )
-            )
-            .border(1.dp, liquidGlassBorderColor(), shape),
+            .then(
+                if (inCard) {
+                    Modifier
+                } else {
+                    Modifier
+                        .clip(shape)
+                        .background(containerColor)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    liquidGlassHighlightColor(),
+                                    Color.Transparent,
+                                    Color.Transparent
+                                ),
+                                startY = 0f,
+                                endY = 96f
+                            )
+                        )
+                        .border(1.dp, liquidGlassBorderColor(), shape)
+                }
+            ),
         content = content
     )
 }
@@ -167,15 +184,16 @@ fun SettingsItemHost(
 ) {
     val haptic = LocalHapticFeedback.current
     val corners = LocalSettingsItemCorners.current
+    val inCard = LocalSettingsItemInCard.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val topRadius by animateDpAsState(
-        targetValue = if (pressed) SettingsCornerRadius else corners.topRadius,
+        targetValue = if (pressed && !inCard) SettingsCornerRadius else corners.topRadius,
         animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
         label = "settingsItemHostTopRadius"
     )
     val bottomRadius by animateDpAsState(
-        targetValue = if (pressed) SettingsCornerRadius else corners.bottomRadius,
+        targetValue = if (pressed && !inCard) SettingsCornerRadius else corners.bottomRadius,
         animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
         label = "settingsItemHostBottomRadius"
     )
@@ -188,20 +206,27 @@ fun SettingsItemHost(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(liquidGlassContainerColor())
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        liquidGlassHighlightColor(),
-                        Color.Transparent,
-                        Color.Transparent
-                    ),
-                    startY = 0f,
-                    endY = 96f
-                )
+            .then(
+                if (inCard) {
+                    Modifier
+                } else {
+                    Modifier
+                        .clip(shape)
+                        .background(liquidGlassContainerColor())
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    liquidGlassHighlightColor(),
+                                    Color.Transparent,
+                                    Color.Transparent
+                                ),
+                                startY = 0f,
+                                endY = 96f
+                            )
+                        )
+                        .border(1.dp, liquidGlassBorderColor(), shape)
+                }
             )
-            .border(1.dp, liquidGlassBorderColor(), shape)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(
@@ -242,14 +267,9 @@ fun SettingsItem(
     val container = if (selected) colors.primary.copy(alpha = 0.12f) else liquidGlassContainerColor()
     val foreground = if (selected) colors.primary else titleColor
     val corners = LocalSettingsItemCorners.current
-    LiquidGlass(
-        modifier.fillMaxWidth(),
-        RoundedCornerShape(
-            topStart = corners.topRadius, topEnd = corners.topRadius,
-            bottomStart = corners.bottomRadius, bottomEnd = corners.bottomRadius
-        ),
-        container
-    ) {
+    val inCard = LocalSettingsItemInCard.current
+
+    val itemContent: @Composable () -> Unit = {
         BasicComponent(
             title = title,
             summary = subtitle,
@@ -274,5 +294,37 @@ fun SettingsItem(
                 if (trailingContent != null) trailingContent() else TrailingArrowIcon()
             }
         )
+    }
+
+    if (inCard) {
+        // 位于整体玻璃容器内，不绘制独立外壳（选中态用淡色背景高亮）。
+        val shape = RoundedCornerShape(
+            topStart = corners.topRadius, topEnd = corners.topRadius,
+            bottomStart = corners.bottomRadius, bottomEnd = corners.bottomRadius
+        )
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .then(
+                    if (selected) {
+                        Modifier.clip(shape).background(container)
+                    } else {
+                        Modifier
+                    }
+                )
+        ) {
+            itemContent()
+        }
+    } else {
+        LiquidGlass(
+            modifier.fillMaxWidth(),
+            RoundedCornerShape(
+                topStart = corners.topRadius, topEnd = corners.topRadius,
+                bottomStart = corners.bottomRadius, bottomEnd = corners.bottomRadius
+            ),
+            container
+        ) {
+            itemContent()
+        }
     }
 }

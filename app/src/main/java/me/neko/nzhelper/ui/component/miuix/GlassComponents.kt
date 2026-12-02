@@ -15,10 +15,12 @@ import me.neko.nzhelper.ui.theme.LiquidGlass
 import me.neko.nzhelper.ui.theme.glassBackdrop
 import me.neko.nzhelper.ui.theme.glassOverlayColor
 import me.neko.nzhelper.ui.theme.liquidGlassContainerColor
+import me.neko.nzhelper.ui.theme.topBarProgressive
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.ListPopupColumn
 import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.basic.Checkbox
 import top.yukonga.miuix.kmp.overlay.OverlayListPopup
@@ -30,16 +32,34 @@ fun GlassTopAppBar(
     title: String,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
-    scrollBehavior: ScrollBehavior? = null
+    scrollBehavior: ScrollBehavior? = null,
+    small: Boolean = false
 ) {
-    TopAppBar(
-        title = title,
-        modifier = Modifier.glassBackdrop(liquidGlassContainerColor()),
-        color = Color.Transparent,
-        navigationIcon = navigationIcon,
-        actions = actions,
-        scrollBehavior = scrollBehavior
-    )
+    if (small) {
+        SmallTopAppBar(
+            title = title,
+            modifier = Modifier.glassBackdrop(
+                color = liquidGlassContainerColor(),
+                progressive = topBarProgressive
+            ),
+            color = Color.Transparent,
+            navigationIcon = navigationIcon,
+            actions = actions,
+            scrollBehavior = scrollBehavior
+        )
+    } else {
+        TopAppBar(
+            title = title,
+            modifier = Modifier.glassBackdrop(
+                color = liquidGlassContainerColor(),
+                progressive = topBarProgressive
+            ),
+            color = Color.Transparent,
+            navigationIcon = navigationIcon,
+            actions = actions,
+            scrollBehavior = scrollBehavior
+        )
+    }
 }
 
 @Composable
